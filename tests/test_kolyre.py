@@ -1,0 +1,75 @@
+import sys
+import pytest
+
+from kolyre import Kolyre
+
+
+def test_constants_have_expected_values():
+    """Verify ANSI escape code constants are defined correctly."""
+    assert Kolyre.RESET == "\033[0m"
+    assert Kolyre.BOLD == "\033[1m"
+    assert Kolyre.DIM == "\033[2m"
+    assert Kolyre.ITALIC == "\033[3m"
+    assert Kolyre.UNDERLINE == "\033[4m"
+    assert Kolyre.REVERSED == "\033[7m"
+    assert Kolyre.STRIKETHROUGH == "\033[9m"
+    assert Kolyre.OVERLINE == "\033[53m"
+    assert Kolyre.RED == "\033[31m"
+    assert Kolyre.BRIGHT_BLUE == "\033[94m"
+    assert Kolyre.BG_YELLOW == "\033[43m"
+    assert Kolyre.BG_BRIGHT_WHITE == "\033[107m"
+
+def test_colorize_applies_styles_when_tty(monkeypatch):
+    """Colorize should wrap text with codes when stdout is a TTY."""
+    monkeypatch.setattr(sys.stdout, "isatty", lambda: True)
+    result = Kolyre.colorize("hello", Kolyre.BOLD, Kolyre.RED)
+    assert result == f"{Kolyre.BOLD}{Kolyre.RED}hello{Kolyre.RESET}"
+
+def test_colorize_force_applies_styles(monkeypatch):
+    """Colorize should apply styles with force=True even if not TTY."""
+    monkeypatch.setattr(sys.stdout, "isatty", lambda: False)
+    result = Kolyre.colorize("world", Kolyre.BOLD, Kolyre.GREEN, force=True)
+    assert result == f"{Kolyre.BOLD}{Kolyre.GREEN}world{Kolyre.RESET}"
+
+def test_colorize_returns_plain_when_not_tty(monkeypatch):
+    """Colorize should return plain text if not TTY and not forced."""
+    monkeypatch.setattr(sys.stdout, "isatty", lambda: False)
+    result = Kolyre.colorize("plain", Kolyre.BOLD, Kolyre.GREEN)
+    assert result == "plain"
+
+def test_colorize_type_errors(monkeypatch):
+    """Colorize should raise TypeError on invalid argument types."""
+    monkeypatch.setattr(sys.stdout, "isatty", lambda: True)
+    with pytest.raises(TypeError):
+        Kolyre.colorize(123, Kolyre.RED)
+    with pytest.raises(TypeError):
+        Kolyre.colorize("ok", 42)
+
+def test_colorize_with_single_list(monkeypatch):
+    """Colorize should handle a single list of codes."""
+    monkeypatch.setattr(sys.stdout, "isatty", lambda: True)
+    codes = [Kolyre.RED, Kolyre.BOLD]
+    result = Kolyre.colorize("list", codes)
+    assert result == f"{Kolyre.RED}{Kolyre.BOLD}list{Kolyre.RESET}"
+
+def test_colorize_with_tuple(monkeypatch):
+    """Colorize should handle a tuple of codes."""
+    monkeypatch.setattr(sys.stdout, "isatty", lambda: True)
+    codes = (Kolyre.GREEN, Kolyre.UNDERLINE)
+    result = Kolyre.colorize("tuple", codes)
+    assert result == f"{Kolyre.GREEN}{Kolyre.UNDERLINE}tuple{Kolyre.RESET}"
+
+def test_colorize_with_multiple_lists(monkeypatch):
+    """Colorize should flatten and apply multiple lists of codes."""
+    monkeypatch.setattr(sys.stdout, "isatty", lambda: True)
+    codes1 = [Kolyre.RED]
+    codes2 = [Kolyre.BOLD]
+    result = Kolyre.colorize("lists", codes1, codes2)
+    assert result == f"{Kolyre.RED}{Kolyre.BOLD}lists{Kolyre.RESET}"
+
+def test_colorize_with_mixed_list_and_string(monkeypatch):
+    """Colorize should handle mixed list and string codes."""
+    monkeypatch.setattr(sys.stdout, "isatty", lambda: True)
+    codes = [Kolyre.RED]
+    result = Kolyre.colorize("mixed", codes, Kolyre.BOLD)
+    assert result == f"{Kolyre.RED}{Kolyre.BOLD}mixed{Kolyre.RESET}"
