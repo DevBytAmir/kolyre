@@ -19,6 +19,36 @@ def test_constants_have_expected_values():
     assert Kolyre.BG_YELLOW == "\033[43m"
     assert Kolyre.BG_BRIGHT_WHITE == "\033[107m"
 
+def test_foreground_256_valid_inputs():
+    """Foreground 256-color codes should map correctly for valid inputs."""
+    assert Kolyre.foreground_256(0) == "\033[38;5;0m"
+    assert Kolyre.foreground_256(255) == "\033[38;5;255m"
+    assert Kolyre.foreground_256(42) == "\033[38;5;42m"
+
+def test_foreground_256_invalid_inputs():
+    """Foreground 256-color should raise on invalid input."""
+    with pytest.raises(TypeError):
+        Kolyre.foreground_256("red")
+    with pytest.raises(ValueError):
+        Kolyre.foreground_256(-1)
+    with pytest.raises(ValueError):
+        Kolyre.foreground_256(256)
+
+def test_background_256_valid_inputs():
+    """Background 256-color codes should map correctly for valid inputs."""
+    assert Kolyre.background_256(0) == "\033[48;5;0m"
+    assert Kolyre.background_256(255) == "\033[48;5;255m"
+    assert Kolyre.background_256(100) == "\033[48;5;100m"
+
+def test_background_256_invalid_inputs():
+    """Background 256-color should raise on invalid input."""
+    with pytest.raises(TypeError):
+        Kolyre.background_256("blue")
+    with pytest.raises(ValueError):
+        Kolyre.background_256(-10)
+    with pytest.raises(ValueError):
+        Kolyre.background_256(999)
+
 def test_colorize_applies_styles_when_tty(monkeypatch):
     """Colorize should wrap text with codes when stdout is a TTY."""
     monkeypatch.setattr(sys.stdout, "isatty", lambda: True)

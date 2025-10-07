@@ -13,6 +13,7 @@ class Kolyre:
     ANSI terminal text styling and coloring utility.
 
     Includes constants for common text styles, as well as foreground and background colors.
+    Provides methods for generating 256-color ANSI codes.
 
     The `colorize` method allows applying multiple styles at once.
     """
@@ -100,3 +101,47 @@ class Kolyre:
             return text
 
         return f"{''.join(codes)}{text}{Kolyre.RESET}"
+
+    @staticmethod
+    def foreground_256(color_index: int) -> str:
+        """
+        Return a 256-color ANSI code for the foreground.
+
+        Args:
+            color_index (int): Value between 0 and 255 from the ANSI 256-color palette.
+
+        Returns:
+            str: ANSI escape sequence for the specified foreground color.
+
+        Raises:
+            TypeError: If `color_index` is not an integer.
+            ValueError: If `color_index` is outside the range 0-255.
+        """
+        if not isinstance(color_index, int):
+            raise TypeError(f"color_index must be an integer, got {type(color_index).__name__}")
+        if not 0 <= color_index <= 255:
+            raise ValueError(f"color_index must be between 0 and 255, got {color_index}")
+
+        return f"\033[38;5;{color_index}m"
+
+    @staticmethod
+    def background_256(color_index: int) -> str:
+        """
+        Return a 256-color ANSI code for the background.
+
+        Args:
+            color_index (int): Value between 0 and 255 from the ANSI 256-color palette.
+
+        Returns:
+            str: ANSI escape sequence for the specified background color.
+
+        Raises:
+            TypeError: If `color_index` is not an integer.
+            ValueError: If `color_index` is outside the range 0-255.
+        """
+        if not isinstance(color_index, int):
+            raise TypeError(f"color_index must be an integer, got {type(color_index).__name__}")
+        if not 0 <= color_index <= 255:
+            raise ValueError(f"color_index must be between 0 and 255, got {color_index}")
+
+        return f"\033[48;5;{color_index}m"
