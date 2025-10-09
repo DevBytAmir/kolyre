@@ -2,7 +2,7 @@
 Kolyre - Lightweight ANSI terminal text styling and coloring for Python.
 
 Provides the `Kolyre` class for applying ANSI escape codes for text styles,
-foreground and background colors.
+foreground and background colors, 256-color palette, and truecolor (24-bit RGB) support.
 """
 
 import sys
@@ -13,9 +13,11 @@ class Kolyre:
     ANSI terminal text styling and coloring utility.
 
     Includes constants for common text styles, as well as foreground and background colors.
-    Provides methods for generating 256-color ANSI codes.
+    Provides methods for generating 256-color and truecolor (24-bit RGB) ANSI codes.
 
     The `colorize` method allows applying multiple styles at once.
+
+    Truecolor support may vary depending on the terminal.
     """
     RESET: Final[str] = "\033[0m"
     BOLD: Final[str] = "\033[1m"
@@ -145,3 +147,71 @@ class Kolyre:
             raise ValueError(f"color_index must be between 0 and 255, got {color_index}")
 
         return f"\033[48;5;{color_index}m"
+
+    @staticmethod
+    def foreground_rgb(rgb: tuple[int, int, int] | list[int] | int, green: int | None = None, blue: int | None = None) -> str:
+        """
+        Return a truecolor (RGB) ANSI code for the foreground.
+
+        Args:
+            rgb (tuple, list, or int): RGB values as a 3-item sequence or red value if green and blue are provided.
+            green (int, optional): Green value if rgb is an int.
+            blue (int, optional): Blue value if rgb is an int.
+
+        Returns:
+            str: ANSI escape sequence for the specified RGB foreground color.
+
+        Raises:
+            TypeError: If any component is not an integer.
+            ValueError: If any RGB component is outside the range 0-255, or if the input is malformed.
+        """
+        if isinstance(rgb, (tuple, list)):
+            if len(rgb) != 3:
+                raise ValueError(f"RGB sequence must have exactly 3 values, got {len(rgb)}")
+            red, green, blue = rgb
+        elif isinstance(rgb, int) and green is not None and blue is not None:
+            red = rgb
+        else:
+            raise ValueError("Invalid RGB input. Provide (r, g, b), [r, g, b], or three integers.")
+
+        for name, value in zip(("red", "green", "blue"), (red, green, blue)):
+            if not isinstance(value, int):
+                raise TypeError(f"{name} must be an integer, got {type(value).__name__}")
+            if not 0 <= value <= 255:
+                raise ValueError(f"{name} must be between 0 and 255, got {value}")
+
+        return f"\033[38;2;{red};{green};{blue}m"
+
+    @staticmethod
+    def background_rgb(rgb: tuple[int, int, int] | list[int] | int, green: int | None = None, blue: int | None = None) -> str:
+        """
+        Return a truecolor (RGB) ANSI code for the background.
+
+        Args:
+            rgb (tuple, list, or int): RGB values as a 3-item sequence or red value if green and blue are provided.
+            green (int, optional): Green value if rgb is an int.
+            blue (int, optional): Blue value if rgb is an int.
+
+        Returns:
+            str: ANSI escape sequence for the specified RGB background color.
+
+        Raises:
+            TypeError: If any component is not an integer.
+            ValueError: If any RGB component is outside the range 0-255, or if the input is malformed.
+        """
+        if isinstance(rgb, (tuple, list)):
+            if len(rgb) != 3:
+                raise ValueError(f"RGB sequence must have exactly 3 values, got {len(rgb)}")
+            red, green, blue = rgb
+        elif isinstance(rgb, int) and green is not None and blue is not None:
+            red = rgb
+        else:
+            raise ValueError("Invalid RGB input. Provide (r, g, b), [r, g, b], or three integers.")
+
+        for name, value in zip(("red", "green", "blue"), (red, green, blue)):
+            if not isinstance(value, int):
+                raise TypeError(f"{name} must be an integer, got {type(value).__name__}")
+            if not 0 <= value <= 255:
+                raise ValueError(f"{name} must be between 0 and 255, got {value}")
+
+        return f"\033[48;2;{red};{green};{blue}m"

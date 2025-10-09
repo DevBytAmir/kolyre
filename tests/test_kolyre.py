@@ -49,6 +49,46 @@ def test_background_256_invalid_inputs():
     with pytest.raises(ValueError):
         Kolyre.background_256(999)
 
+def test_foreground_rgb_with_tuple_or_list():
+    """Foreground RGB should accept tuple and list values."""
+    assert Kolyre.foreground_rgb((1, 2, 3)) == "\033[38;2;1;2;3m"
+    assert Kolyre.foreground_rgb([255, 128, 0]) == "\033[38;2;255;128;0m"
+
+def test_foreground_rgb_with_integers():
+    """Foreground RGB should accept three integer arguments."""
+    assert Kolyre.foreground_rgb(10, 20, 30) == "\033[38;2;10;20;30m"
+
+def test_foreground_rgb_invalid_inputs():
+    """Foreground RGB should raise on invalid inputs."""
+    with pytest.raises(ValueError):
+        Kolyre.foreground_rgb((1, 2))
+    with pytest.raises(TypeError):
+        Kolyre.foreground_rgb((1, "2", 3))
+    with pytest.raises(ValueError):
+        Kolyre.foreground_rgb((1, 2, 300))
+    with pytest.raises(ValueError):
+        Kolyre.foreground_rgb(10)
+
+def test_background_rgb_with_tuple_or_list():
+    """Background RGB should accept tuple and list values."""
+    assert Kolyre.background_rgb((11, 22, 33)) == "\033[48;2;11;22;33m"
+    assert Kolyre.background_rgb([200, 100, 50]) == "\033[48;2;200;100;50m"
+
+def test_background_rgb_with_integers():
+    """Background RGB should accept three integer arguments."""
+    assert Kolyre.background_rgb(100, 150, 200) == "\033[48;2;100;150;200m"
+
+def test_background_rgb_invalid_inputs():
+    """Background RGB should raise on invalid inputs."""
+    with pytest.raises(ValueError):
+        Kolyre.background_rgb([1, 2])
+    with pytest.raises(TypeError):
+        Kolyre.background_rgb((1, None, 3))
+    with pytest.raises(ValueError):
+        Kolyre.background_rgb((1, 2, 999))
+    with pytest.raises(ValueError):
+        Kolyre.background_rgb(128)
+
 def test_colorize_applies_styles_when_tty(monkeypatch):
     """Colorize should wrap text with codes when stdout is a TTY."""
     monkeypatch.setattr(sys.stdout, "isatty", lambda: True)

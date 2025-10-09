@@ -11,5 +11,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Text style and color codes, and `colorize()` to apply several of them at once.
 - 256-color codes for the foreground and background.
+- Truecolor (24-bit RGB) codes for the foreground and background.
 
 [Unreleased]: https://github.com/DevBytAmir/kolyre/commits/main
