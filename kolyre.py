@@ -15,7 +15,8 @@ class Kolyre:
     Includes constants for common text styles, as well as foreground and background colors.
     Provides methods for generating 256-color and truecolor (24-bit RGB) ANSI codes.
 
-    The `colorize` method allows applying multiple styles at once.
+    The `colorize` method allows applying multiple styles at once, and `enable_ansi_support`
+    can help display ANSI codes correctly on some Windows terminals.
 
     Truecolor support may vary depending on the terminal.
     """
@@ -215,3 +216,35 @@ class Kolyre:
                 raise ValueError(f"{name} must be between 0 and 255, got {value}")
 
         return f"\033[48;2;{red};{green};{blue}m"
+
+    @staticmethod
+    def enable_ansi_support() -> bool:
+        """
+        Enable ANSI escape sequences on Windows terminals.
+
+        Returns:
+            bool: True if ANSI support is active or not needed; False if enabling failed.
+        """
+        if sys.platform != "win32":
+            return True
+
+        try:
+            import ctypes
+        except ImportError:
+            return False
+
+        try:
+            STD_OUTPUT_HANDLE = -11
+            ENABLE_VIRTUAL_TERMINAL_PROCESSING = 0x0004
+
+            handle = ctypes.windll.kernel32.GetStdHandle(STD_OUTPUT_HANDLE)
+            if handle in (0, -1):
+                return False
+
+            mode = ctypes.c_uint32()
+            if not ctypes.windll.kernel32.GetConsoleMode(handle, ctypes.byref(mode)):
+                return False
+
+            return bool(ctypes.windll.kernel32.SetConsoleMode(handle, mode.value | ENABLE_VIRTUAL_TERMINAL_PROCESSING))
+        except (AttributeError, OSError):
+            return False

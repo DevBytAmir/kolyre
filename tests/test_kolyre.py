@@ -1,4 +1,6 @@
 import sys
+import types
+import builtins
 import pytest
 
 from kolyre import Kolyre
@@ -143,3 +145,41 @@ def test_colorize_with_mixed_list_and_string(monkeypatch):
     codes = [Kolyre.RED]
     result = Kolyre.colorize("mixed", codes, Kolyre.BOLD)
     assert result == f"{Kolyre.RED}{Kolyre.BOLD}mixed{Kolyre.RESET}"
+
+def test_enable_ansi_support_non_windows(monkeypatch):
+    """On non-Windows platforms, ANSI support should always be enabled."""
+    monkeypatch.setattr(sys, "platform", "linux")
+    assert Kolyre.enable_ansi_support() is True
+
+def test_enable_ansi_support_windows_without_ctypes(monkeypatch):
+    """On Windows without ctypes, ANSI support should not be enabled."""
+    monkeypatch.setattr(sys, "platform", "win32")
+    monkeypatch.setattr(
+        builtins,
+        "__import__",
+        lambda name, *args: (_ for _ in ()).throw(ImportError())
+        if name == "ctypes"
+        else __import__(name, *args),
+    )
+    assert Kolyre.enable_ansi_support() is False
+
+def test_enable_ansi_support_windows_with_ctypes(monkeypatch):
+    """On Windows with ctypes available, enable_ansi_support should run gracefully."""
+    monkeypatch.setattr(sys, "platform", "win32")
+
+    class DummyKernel32:
+        def GetStdHandle(self, _):
+            return -1
+
+    dummy_ctypes = types.SimpleNamespace(
+        windll=types.SimpleNamespace(kernel32=DummyKernel32())
+    )
+    original_ctypes = sys.modules.get("ctypes")
+    sys.modules["ctypes"] = dummy_ctypes
+    try:
+        assert Kolyre.enable_ansi_support() is False
+    finally:
+        if original_ctypes is not None:
+            sys.modules["ctypes"] = original_ctypes
+        else:
+            del sys.modules["ctypes"]
