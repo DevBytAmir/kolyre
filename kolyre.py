@@ -248,3 +248,117 @@ class Kolyre:
             return bool(ctypes.windll.kernel32.SetConsoleMode(handle, mode.value | ENABLE_VIRTUAL_TERMINAL_PROCESSING))
         except (AttributeError, OSError):
             return False
+
+    @staticmethod
+    def demo() -> None:
+        """Display a demonstration of available styles, colors, and RGB examples."""
+        color_categories = {
+            "Foreground Colors": [
+                ("BLACK", Kolyre.BLACK), ("BRIGHT_BLACK", Kolyre.BRIGHT_BLACK),
+                ("RED", Kolyre.RED), ("BRIGHT_RED", Kolyre.BRIGHT_RED),
+                ("GREEN", Kolyre.GREEN), ("BRIGHT_GREEN", Kolyre.BRIGHT_GREEN),
+                ("YELLOW", Kolyre.YELLOW), ("BRIGHT_YELLOW", Kolyre.BRIGHT_YELLOW),
+                ("BLUE", Kolyre.BLUE), ("BRIGHT_BLUE", Kolyre.BRIGHT_BLUE),
+                ("MAGENTA", Kolyre.MAGENTA), ("BRIGHT_MAGENTA", Kolyre.BRIGHT_MAGENTA),
+                ("CYAN", Kolyre.CYAN), ("BRIGHT_CYAN", Kolyre.BRIGHT_CYAN),
+                ("WHITE", Kolyre.WHITE), ("BRIGHT_WHITE", Kolyre.BRIGHT_WHITE),
+            ],
+            "Background Colors": [
+                ("BG_BLACK", Kolyre.BG_BLACK), ("BG_BRIGHT_BLACK", Kolyre.BG_BRIGHT_BLACK),
+                ("BG_RED", Kolyre.BG_RED), ("BG_BRIGHT_RED", Kolyre.BG_BRIGHT_RED),
+                ("BG_GREEN", Kolyre.BG_GREEN), ("BG_BRIGHT_GREEN", Kolyre.BG_BRIGHT_GREEN),
+                ("BG_YELLOW", Kolyre.BG_YELLOW), ("BG_BRIGHT_YELLOW", Kolyre.BG_BRIGHT_YELLOW),
+                ("BG_BLUE", Kolyre.BG_BLUE), ("BG_BRIGHT_BLUE", Kolyre.BG_BRIGHT_BLUE),
+                ("BG_MAGENTA", Kolyre.BG_MAGENTA), ("BG_BRIGHT_MAGENTA", Kolyre.BG_BRIGHT_MAGENTA),
+                ("BG_CYAN", Kolyre.BG_CYAN), ("BG_BRIGHT_CYAN", Kolyre.BG_BRIGHT_CYAN),
+                ("BG_WHITE", Kolyre.BG_WHITE), ("BG_BRIGHT_WHITE", Kolyre.BG_BRIGHT_WHITE),
+            ],
+            "Text Styles": [
+                ("BOLD", Kolyre.BOLD), ("DIM", Kolyre.DIM), ("ITALIC", Kolyre.ITALIC),
+                ("UNDERLINE", Kolyre.UNDERLINE), ("REVERSED", Kolyre.REVERSED),
+                ("STRIKETHROUGH", Kolyre.STRIKETHROUGH), ("OVERLINE", Kolyre.OVERLINE),
+            ],
+        }
+
+        def print_named(items_per_row: int = 2) -> None:
+            """
+            Print named text styles, foreground colors, and background colors.
+
+            Args:
+                items_per_row (int): Number of items per row.
+            """
+            for category_name, items in color_categories.items():
+                max_len = max(len(name) for name, _ in items) + 2
+                heading = Kolyre.colorize(f"======= {category_name} =======", Kolyre.BOLD, Kolyre.UNDERLINE, Kolyre.CYAN)
+                print(f"\n{heading}\n")
+                for i in range(0, len(items), items_per_row):
+                    row = items[i:i + items_per_row]
+                    print(" ".join(f"{code}{name:<{max_len}}{Kolyre.RESET}" for name, code in row))
+
+        def print_256(foreground: bool = True, count: int = 32, per_row: int = 16) -> None:
+            """
+            Display a 256-color ANSI palette for foreground or background colors.
+
+            Args:
+                foreground (bool): True to display foreground colors, False for background.
+                count (int): Number of colors to display.
+                per_row (int): Number of color blocks per row.
+            """
+            title = "Foreground" if foreground else "Background"
+            heading = Kolyre.colorize(f"======= 256-Color Palette ({title}) =======", Kolyre.BOLD, Kolyre.UNDERLINE, Kolyre.CYAN)
+            print(f"\n{heading}\n")
+            for i in range(count):
+                code = Kolyre.foreground_256(i) if foreground else Kolyre.background_256(i)
+                end = "\n" if (i + 1) % per_row == 0 else " "
+                print(f"{code}{i:>3}{Kolyre.RESET}", end=end)
+            if count % per_row != 0:
+                print()
+
+        def print_rgb(foreground: bool = True, step: int = 51, block_fg: str = "ABC", block_bg: str = "ABC", per_row: int = 25) -> None:
+            """
+            Display an RGB color gradient using ANSI codes.
+
+            Args:
+                foreground (bool): True for foreground colors, False for background.
+                step (int): Increment for R, G, B values.
+                block_fg (str): Characters to represent foreground color blocks.
+                block_bg (str): Characters to represent background color blocks.
+                per_row (int): Number of blocks per row.
+            """
+            title = "Foreground" if foreground else "Background"
+            heading = Kolyre.colorize(f"======= RGB Gradient ({title}) =======", Kolyre.BOLD, Kolyre.UNDERLINE, Kolyre.CYAN)
+            print(f"\n{heading}\n")
+            count = 0
+            for r in range(0, 256, step):
+                for g in range(0, 256, step):
+                    for b in range(0, 256, step):
+                        if foreground:
+                            code = Kolyre.foreground_rgb(r, g, b)
+                            block = block_fg
+                        else:
+                            code = Kolyre.background_rgb(r, g, b)
+                            block = block_bg
+
+                        print(f"{code}{block}{Kolyre.RESET}", end=" ")
+                        count += 1
+                        if count % per_row == 0:
+                            print()
+            if count % per_row != 0:
+                print()
+
+        print_named(items_per_row=2)
+        print_256(foreground=True)
+        print_256(foreground=False)
+        print_rgb(foreground=True)
+        print_rgb(foreground=False)
+
+if __name__ == "__main__":
+    try:
+        print("Starting Kolyre demo...\n")
+        if Kolyre.enable_ansi_support():
+            print("ANSI support enabled (or not required on this platform).")
+            Kolyre.demo()
+        else:
+            print("Failed to enable ANSI support. Colors may not display correctly.")
+    except KeyboardInterrupt:
+        print("\nDemo interrupted by user.")
