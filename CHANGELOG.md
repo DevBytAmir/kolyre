@@ -14,5 +14,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Truecolor (24-bit RGB) codes for the foreground and background.
 - `enable_ansi_support()` turns on ANSI codes in Windows terminals.
 - A demo of the styles, colors and gradients, run with `python kolyre.py`.
+- README with installation and usage.
 
 [Unreleased]: https://github.com/DevBytAmir/kolyre/commits/main
