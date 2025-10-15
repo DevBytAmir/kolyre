@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.0.0] - 2025-10-15
+
 ### Added
 
 - Text style and color codes, and `colorize()` to apply several of them at once.
@@ -16,4 +18,5 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A demo of the styles, colors and gradients, run with `python kolyre.py`.
 - README with installation and usage.
 
-[Unreleased]: https://github.com/DevBytAmir/kolyre/commits/main
+[Unreleased]: https://github.com/DevBytAmir/kolyre/compare/v1.0.0...HEAD
+[1.0.0]: https://github.com/DevBytAmir/kolyre/releases/tag/v1.0.0

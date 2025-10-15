@@ -5,6 +5,10 @@ Provides the `Kolyre` class for applying ANSI escape codes for text styles,
 foreground and background colors, 256-color palette, and truecolor (24-bit RGB) support.
 """
 
+__version__ = "1.0.0"
+__author__ = "DevBytAmir"
+__license__ = "MIT"
+
 import sys
 from typing import Final
 
