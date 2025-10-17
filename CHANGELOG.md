@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- Kolyre is a package, and its codes are grouped in `Kolyre.Style`, `Kolyre.Foreground` and `Kolyre.Background`.
+- Tests are split into one file per area.
+
+### Removed
+
+- The codes directly on `Kolyre`, such as `Kolyre.RED`. Use `Kolyre.Foreground.RED`.
+- `Kolyre.demo()` and the demo in the module.
+
 ## [1.0.0] - 2025-10-15
 
 ### Added
