@@ -37,11 +37,24 @@ class Kolyre:
         DIM: Final[str] = "\033[2m"
         ITALIC: Final[str] = "\033[3m"
         UNDERLINE: Final[str] = "\033[4m"
+        DOUBLE_UNDERLINE: Final[str] = "\033[21m"
         REVERSED: Final[str] = "\033[7m"
+        HIDDEN: Final[str] = "\033[8m"
         STRIKETHROUGH: Final[str] = "\033[9m"
         OVERLINE: Final[str] = "\033[53m"
 
         RESET: Final[str] = "\033[0m"
+
+        RESET_BOLD_DIM: Final[str] = "\033[22m"
+        RESET_ITALIC: Final[str] = "\033[23m"
+        RESET_UNDERLINE: Final[str] = "\033[24m"
+        RESET_REVERSED: Final[str] = "\033[27m"
+        RESET_HIDDEN: Final[str] = "\033[28m"
+        RESET_STRIKETHROUGH: Final[str] = "\033[29m"
+        RESET_OVERLINE: Final[str] = "\033[55m"
+
+        RESET_FOREGROUND: Final[str] = "\033[39m"
+        RESET_BACKGROUND: Final[str] = "\033[49m"
 
     class Foreground:
         """ANSI escape codes for foreground colors."""
