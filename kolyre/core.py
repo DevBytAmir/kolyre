@@ -163,15 +163,15 @@ class Kolyre:
 
     @staticmethod
     def _normalize_rgb(
-        rgb: tuple[int, int, int] | list[int] | int,
+        rgb: str | tuple[int, int, int] | list[int] | int,
         green: int | None,
         blue: int | None,
     ) -> tuple[int, int, int]:
         """Internal helper to parse and validate RGB input formats.
 
         Args:
-            rgb: The red component (0-255). This can also be
-                a sequence (tuple/list) of three integers
+            rgb: The red component (0-255). This can also be a hex string (e.g.,
+                '#FF8800' or 'F80'), or a sequence (tuple/list) of three integers
                 (R, G, B).
             green: The green component (0-255) if rgb is a single integer.
             blue: The blue component (0-255) if rgb is a single integer.
@@ -181,12 +181,29 @@ class Kolyre:
                 from 0 to 255.
 
         Raises:
-            ValueError: If any component is outside the 0-255 range, or
-                a sequence doesn't contain exactly three values.
+            ValueError: If any component is outside the 0-255 range, a hex string is
+                malformed, or a sequence doesn't contain exactly three values.
             TypeError: If any component is not an integer or is a boolean, or if
                 the input type is invalid.
         """
-        if isinstance(rgb, (tuple, list)):
+        # pylint: disable=R0912
+
+        if isinstance(rgb, str):
+            hex_str = rgb.strip().lstrip("#")
+            if len(hex_str) == 3:
+                hex_str = "".join([c * 2 for c in hex_str])
+            if len(hex_str) != 6:
+                raise ValueError(
+                    f"Hex color must be 6 characters (RRGGBB), got '{hex_str}'"
+                )
+            try:
+                red = int(hex_str[0:2], 16)
+                green = int(hex_str[2:4], 16)
+                blue = int(hex_str[4:6], 16)
+            except ValueError as exc:
+                raise ValueError(f"Invalid hex color format: '{hex_str}'") from exc
+
+        elif isinstance(rgb, (tuple, list)):
             if len(rgb) != 3:
                 raise ValueError(
                     f"RGB sequence must have exactly 3 values, got {len(rgb)}"
@@ -202,7 +219,7 @@ class Kolyre:
             red = rgb
         else:
             raise TypeError(
-                "Invalid RGB input. Provide (r, g, b), [r, g, b], or "
+                "Invalid RGB input. Provide a hex string, (r, g, b), [r, g, b], or "
                 "three separate integers."
             )
 
@@ -291,14 +308,15 @@ class Kolyre:
 
     @staticmethod
     def foreground_rgb(
-        rgb: tuple[int, int, int] | list[int] | int,
+        rgb: str | tuple[int, int, int] | list[int] | int,
         green: int | None = None,
         blue: int | None = None,
     ) -> str:
         """Return a truecolor (24-bit RGB) ANSI escape code for the foreground.
 
         Args:
-            rgb (tuple, list, or int):
+            rgb (str, tuple, list, or int):
+                - Hex string (e.g., "#FF8800", "CC33AA", or shorthand "F80")
                 - Tuple or list of three integers (R, G, B)
                 - Single red integer if `green` and `blue` are provided
             green (int, optional): Green value if `rgb` is a single int.
@@ -317,14 +335,15 @@ class Kolyre:
 
     @staticmethod
     def background_rgb(
-        rgb: tuple[int, int, int] | list[int] | int,
+        rgb: str | tuple[int, int, int] | list[int] | int,
         green: int | None = None,
         blue: int | None = None,
     ) -> str:
         """Return a truecolor (24-bit RGB) ANSI escape code for the background.
 
         Args:
-            rgb (tuple, list, or int):
+            rgb (str, tuple, list, or int):
+                - Hex string (e.g., "#FF8800", "CC33AA", or shorthand "F80")
                 - Tuple or list of three integers (R, G, B)
                 - Single red integer if `green` and `blue` are provided
             green (int, optional): Green value if `rgb` is a single int.

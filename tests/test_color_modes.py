@@ -49,6 +49,14 @@ def test_foreground_rgb_with_tuple_or_list() -> None:
     assert Kolyre.foreground_rgb([255, 128, 0]) == "\033[38;2;255;128;0m"
 
 
+def test_foreground_rgb_with_hex_strings() -> None:
+    """Foreground RGB should accept hex string values."""
+    assert Kolyre.foreground_rgb("#FF8800") == "\033[38;2;255;136;0m"
+    assert Kolyre.foreground_rgb("00AABB") == "\033[38;2;0;170;187m"
+    assert Kolyre.foreground_rgb("F80") == "\033[38;2;255;136;0m"
+    assert Kolyre.foreground_rgb("#333") == "\033[38;2;51;51;51m"
+
+
 def test_foreground_rgb_with_integers() -> None:
     """Foreground RGB should accept three integer arguments."""
     assert Kolyre.foreground_rgb(10, 20, 30) == "\033[38;2;10;20;30m"
@@ -66,12 +74,22 @@ def test_foreground_rgb_invalid_inputs() -> None:
         Kolyre.foreground_rgb((1, 2, 300))
     with pytest.raises(ValueError, match="green and blue must also be provided"):
         Kolyre.foreground_rgb(10)
+    with pytest.raises(ValueError, match="Invalid hex color format"):
+        Kolyre.foreground_rgb("GGGGGG")
+    with pytest.raises(ValueError, match="Hex color must be 6 characters"):
+        Kolyre.foreground_rgb("1234")
 
 
 def test_background_rgb_with_tuple_or_list() -> None:
     """Background RGB should accept tuple and list values."""
     assert Kolyre.background_rgb((11, 22, 33)) == "\033[48;2;11;22;33m"
     assert Kolyre.background_rgb([200, 100, 50]) == "\033[48;2;200;100;50m"
+
+
+def test_background_rgb_with_hex_strings() -> None:
+    """Background RGB should accept hex string values."""
+    assert Kolyre.background_rgb("FF0000") == "\033[48;2;255;0;0m"
+    assert Kolyre.background_rgb("19A") == "\033[48;2;17;153;170m"
 
 
 def test_background_rgb_with_integers() -> None:
@@ -91,3 +109,7 @@ def test_background_rgb_invalid_inputs() -> None:
         Kolyre.background_rgb((1, 2, 999))
     with pytest.raises(ValueError, match="green and blue must also be provided"):
         Kolyre.background_rgb(128)
+    with pytest.raises(ValueError, match="Invalid hex color format"):
+        Kolyre.background_rgb("FF00GG")
+    with pytest.raises(ValueError, match="Hex color must be 6 characters"):
+        Kolyre.background_rgb("12345")
