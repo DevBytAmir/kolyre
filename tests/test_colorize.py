@@ -65,6 +65,23 @@ def test_colorize_type_errors(monkeypatch: pytest.MonkeyPatch) -> None:
         Kolyre.colorize("ok", 42)  # type: ignore[arg-type]
 
 
+def test_colorize_uses_force_color_attribute(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Colorize should apply styles when Kolyre.FORCE_COLOR is True, even if not TTY."""
+    monkeypatch.setattr(sys.stdout, "isatty", lambda: False)
+    original_force_color = Kolyre.FORCE_COLOR
+    try:
+        Kolyre.FORCE_COLOR = True
+        result_forced = Kolyre.colorize("forced", Kolyre.Foreground.CYAN)
+        expected_forced = f"{Kolyre.Foreground.CYAN}forced{Kolyre.Style.RESET}"
+        assert result_forced == expected_forced
+
+        Kolyre.FORCE_COLOR = False
+        result_not_forced = Kolyre.colorize("not forced", Kolyre.Foreground.CYAN)
+        assert result_not_forced == "not forced"
+    finally:
+        Kolyre.FORCE_COLOR = original_force_color
+
+
 def test_colorize_with_single_list(monkeypatch: pytest.MonkeyPatch) -> None:
     """Colorize should handle a single list of codes."""
     monkeypatch.setattr(sys.stdout, "isatty", lambda: True)

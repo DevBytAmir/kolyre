@@ -20,6 +20,8 @@ class Kolyre:
     Truecolor support may vary depending on the terminal.
 
     Attributes:
+        FORCE_COLOR (bool): If True, forces ANSI codes to be returned even if
+            `sys.stdout.isatty()` is False. Defaults to False.
         Style: Nested class containing constants for text styles
             (e.g., BOLD, UNDERLINE).
         Foreground: Nested class containing constants for standard
@@ -27,6 +29,8 @@ class Kolyre:
         Background: Nested class containing constants for standard
             (8/16-bit) background colors.
     """
+
+    FORCE_COLOR: bool = False
 
     class Style:
         """ANSI escape codes for text styling in the terminal."""
@@ -239,7 +243,7 @@ class Kolyre:
     def colorize(
         text: str,
         *ansi_codes: str | tuple[Any, ...] | list[Any],
-        force: bool = False,
+        force: bool | None = None,
     ) -> str:
         """Apply one or more ANSI codes to the given text.
 
@@ -247,7 +251,9 @@ class Kolyre:
             text (str): The text to style.
             *ansi_codes (str | tuple[Any, ...] | list[Any]): One or more ANSI codes,
                 individually or nested in lists/tuples.
-            force (bool, optional): If True, forces styling regardless of TTY.
+            force (bool, optional): If True, forces styling regardless of TTY or
+                Kolyre.FORCE_COLOR setting. If None, the class-level Kolyre.FORCE_COLOR
+                is used as the override. Defaults to None.
 
         Returns:
             str: The styled text, reset with `Kolyre.RESET`.
@@ -265,7 +271,10 @@ class Kolyre:
         for code in ansi_codes:
             codes.extend(Kolyre._flatten(code))
 
-        if not force and not sys.stdout.isatty():
+        if (
+            not (force if force is not None else Kolyre.FORCE_COLOR)
+            and not sys.stdout.isatty()
+        ):
             return text
 
         return f"{''.join(codes)}{text}{Kolyre.Style.RESET}"

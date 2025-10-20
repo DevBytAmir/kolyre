@@ -11,6 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - `DOUBLE_UNDERLINE`, `HIDDEN`, and reset codes for each style, the foreground and the background.
 - The rgb functions accept hex colors such as `#FF8800` or `F80`.
+- `Kolyre.FORCE_COLOR` colors the output even when it is not a terminal.
 
 ### Changed
 
