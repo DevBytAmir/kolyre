@@ -5,6 +5,12 @@ import pytest
 from kolyre import Kolyre
 
 
+def test_instantiation_is_prevented() -> None:
+    """Verify that attempting to instantiate Kolyre raises a TypeError."""
+    with pytest.raises(TypeError, match="cannot be instantiated"):
+        Kolyre()
+
+
 @pytest.mark.parametrize(
     "name,code",
     [

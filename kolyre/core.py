@@ -6,9 +6,10 @@ functions.
 """
 
 import sys
-from typing import Any, Final
+from typing import Any, Final, final
 
 
+@final
 class Kolyre:
     """ANSI terminal text styling and coloring utility.
 
@@ -105,6 +106,13 @@ class Kolyre:
         BRIGHT_MAGENTA: Final[str] = "\033[105m"
         BRIGHT_CYAN: Final[str] = "\033[106m"
         BRIGHT_WHITE: Final[str] = "\033[107m"
+
+    def __init__(self) -> None:
+        """Prevent instantiation of this utility class."""
+        raise TypeError(
+            f"Class {self.__class__.__name__} is a static utility "
+            f"and cannot be instantiated."
+        )
 
     @staticmethod
     def _flatten(item: str | tuple[Any, ...] | list[Any]) -> list[str]:
