@@ -30,6 +30,9 @@ dev = [
     "pytest-cov>=7.0"
 ]
 
+[project.scripts]
+kolyre = "kolyre.demo:main"
+
 [project.urls]
 homepage = "https://github.com/DevBytAmir/kolyre"
 repository = "https://github.com/DevBytAmir/kolyre"
