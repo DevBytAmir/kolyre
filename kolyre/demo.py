@@ -1,11 +1,12 @@
 """A demo utility for the Kolyre terminal styling library.
 
 This script showcases the full range of Kolyre's capabilities,
-including ANSI 16-color mode, extended 256-color palettes, and customizable
-text styles.
+including ANSI 16-color mode, extended 256-color palettes, customizable
+text styles, and high-fidelity truecolor (RGB) gradients.
 """
 
 import argparse
+import importlib.metadata
 import shutil
 import sys
 
@@ -15,6 +16,9 @@ from .core import Kolyre
 class Demo:
     """Provides static methods to generate and display Kolyre styling demos."""
 
+    DEFAULT_RGB_STEP: int = 51
+    DEFAULT_FOREGROUND_BLOCK: str = "ABC"
+    DEFAULT_BACKGROUND_BLOCK: str = "ABC"
     FALLBACK_TERMINAL_WIDTH: int = 80
     GRID_CELL_PADDING: int = 2
 
@@ -169,6 +173,41 @@ class Demo:
             print()
 
     @staticmethod
+    def render_rgb_gradient(
+        is_foreground: bool, rgb_step: int, display_block: str
+    ) -> None:
+        """Render a truecolor RGB gradient demo.
+
+        Args:
+            is_foreground: True for text foreground, False for background.
+            rgb_step: Step size for each RGB component.
+            display_block: Character or string to display in the gradient.
+        """
+        title = (
+            f"Truecolor RGB Gradient "
+            f"({'Foreground' if is_foreground else 'Background'})"
+        )
+        Demo.render_header(title)
+
+        items_per_row = Demo._calculate_items_per_row(len(display_block) + 1)
+        count = 0
+
+        for red_value in range(0, 256, rgb_step):
+            for green_value in range(0, 256, rgb_step):
+                for blue_value in range(0, 256, rgb_step):
+                    color_code = (
+                        Kolyre.foreground_rgb(red_value, green_value, blue_value)
+                        if is_foreground
+                        else Kolyre.background_rgb(red_value, green_value, blue_value)
+                    )
+                    print(f"{color_code}{display_block}{Kolyre.Style.RESET}", end=" ")
+                    count += 1
+                    if count % items_per_row == 0:
+                        print()
+        if count % items_per_row != 0:
+            print()
+
+    @staticmethod
     def run(parsed_arguments: argparse.Namespace) -> None:
         """Execute the appropriate demo based on parsed CLI arguments.
 
@@ -185,6 +224,78 @@ class Demo:
             Demo.render_256_palette(is_foreground=True)
             Demo.render_256_palette(is_foreground=False)
 
+        if parsed_arguments.rgb:
+            foreground_block = (
+                parsed_arguments.rgb_block_fg or Demo.DEFAULT_FOREGROUND_BLOCK
+            )
+            background_block = (
+                parsed_arguments.rgb_block_bg or Demo.DEFAULT_BACKGROUND_BLOCK
+            )
+            rgb_step = parsed_arguments.rgb_step
+            Demo.render_rgb_gradient(
+                is_foreground=True, rgb_step=rgb_step, display_block=foreground_block
+            )
+            Demo.render_rgb_gradient(
+                is_foreground=False, rgb_step=rgb_step, display_block=background_block
+            )
+
+
+def show_version(parsed_arguments: argparse.Namespace, ansi_supported: bool) -> None:
+    """
+    Display the Kolyre package version and exit the program.
+
+    Args:
+        parsed_arguments (argparse.Namespace): Parsed command-line arguments.
+        ansi_supported (bool): Indicates whether the terminal supports ANSI
+            escape sequences.
+    """
+    try:
+        version = importlib.metadata.version("kolyre")
+        message = f"Kolyre {version}"
+        styled = Kolyre.colorize(
+            message,
+            Kolyre.Style.BOLD,
+            Kolyre.Foreground.BRIGHT_GREEN
+        )
+        print(styled if ansi_supported or parsed_arguments.force else message)
+    except importlib.metadata.PackageNotFoundError:
+        print("Error: Kolyre package metadata not found. Is it installed?")
+    sys.exit(0)
+
+
+def validate_rgb_flags(
+    parsed_arguments: argparse.Namespace, ansi_supported: bool
+) -> None:
+    """
+    Validate that RGB-related CLI options are only used when '--rgb' is enabled.
+
+    Args:
+        parsed_arguments (argparse.Namespace): Parsed command-line arguments.
+        ansi_supported (bool): Indicates whether the terminal supports ANSI
+            escape sequences.
+    """
+    rgb_flags_used = [
+        parsed_arguments.rgb_step != Demo.DEFAULT_RGB_STEP,
+        parsed_arguments.rgb_block_fg is not None,
+        parsed_arguments.rgb_block_bg is not None,
+    ]
+    if not parsed_arguments.rgb and any(rgb_flags_used):
+        rgb_flag_names = ["--rgb-step", "--rgb-block-fg", "--rgb-block-bg"]
+        flags_used = [
+            name for name, used in zip(rgb_flag_names, rgb_flags_used) if used
+        ]
+
+        error_msg = (
+            "Error: RGB options specified without '--rgb' enabled.\n"
+            f"These options require '--rgb': {', '.join(flags_used)}"
+        )
+        print(
+            Kolyre.colorize(error_msg, Kolyre.Style.BOLD, Kolyre.Foreground.RED)
+            if ansi_supported
+            else error_msg
+        )
+        sys.exit(1)
+
 
 def main() -> None:
     """Entry point for the Kolyre demo utility.
@@ -198,6 +309,9 @@ def main() -> None:
     )
 
     demo_options = parser.add_argument_group("Demo Options")
+    demo_options.add_argument(
+        "-a", "--all", action="store_true", help="Run all available demos."
+    )
     demo_options.add_argument(
         "-s", "--styles", action="store_true", help="Display all available text styles."
     )
@@ -213,8 +327,46 @@ def main() -> None:
         action="store_true",
         help="Display the extended 256-color ANSI palette.",
     )
+    demo_options.add_argument(
+        "-r",
+        "--rgb",
+        action="store_true",
+        help="Display the truecolor (RGB) gradient demo.",
+    )
+
+    rgb_options = parser.add_argument_group("RGB Gradient Options")
+    rgb_options.add_argument(
+        "-rs",
+        "--rgb-step",
+        type=int,
+        default=Demo.DEFAULT_RGB_STEP,
+        metavar="N",
+        help=f"Step size for RGB components (default: {Demo.DEFAULT_RGB_STEP}).",
+    )
+    rgb_options.add_argument(
+        "-rbf",
+        "--rgb-block-fg",
+        type=str,
+        metavar="BLOCK",
+        help=f"Text block for the foreground RGB gradient "
+        f"(default: '{Demo.DEFAULT_FOREGROUND_BLOCK}').",
+    )
+    rgb_options.add_argument(
+        "-rbb",
+        "--rgb-block-bg",
+        type=str,
+        metavar="BLOCK",
+        help=f"Text block for the background RGB gradient "
+        f"(default: '{Demo.DEFAULT_BACKGROUND_BLOCK}').",
+    )
 
     general_options = parser.add_argument_group("General Options")
+    general_options.add_argument(
+        "-V",
+        "--version",
+        action="store_true",
+        help="Show the Kolyre package version and exit.",
+    )
     general_options.add_argument(
         "-f",
         "--force",
@@ -229,9 +381,26 @@ def main() -> None:
         Kolyre.FORCE_COLOR = True
         ansi_supported = True
 
-    if not any((args.palette16, args.palette256, args.styles)):
+    if args.all:
+        args.palette16 = args.palette256 = args.styles = args.rgb = True
+
+    if args.version:
+        show_version(args, ansi_supported)
+
+    validate_rgb_flags(args, ansi_supported)
+
+    if not any((args.palette16, args.palette256, args.styles, args.rgb)):
         parser.print_help(sys.stderr)
         sys.exit(0)
+
+    if args.rgb and not 1 <= args.rgb_step <= 255:
+        error_msg = "Invalid --rgb-step value. Must be between 1 and 255."
+        print(
+            Kolyre.colorize(error_msg, Kolyre.Style.BOLD, Kolyre.Foreground.RED)
+            if ansi_supported
+            else error_msg
+        )
+        sys.exit(1)
 
     if ansi_supported:
         print(
