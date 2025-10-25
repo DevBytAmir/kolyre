@@ -20,6 +20,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Kolyre is a package, and its codes are grouped in `Kolyre.Style`, `Kolyre.Foreground` and `Kolyre.Background`.
 - Tests are split into one file per area.
 - `Kolyre` cannot be subclassed or instantiated.
+- README rewritten for the package.
 
 ### Removed
 
