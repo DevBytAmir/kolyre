@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.0.0] - 2025-10-26
+
 ### Added
 
 - `DOUBLE_UNDERLINE`, `HIDDEN`, and reset codes for each style, the foreground and the background.
@@ -38,5 +40,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A demo of the styles, colors and gradients, run with `python kolyre.py`.
 - README with installation and usage.
 
-[Unreleased]: https://github.com/DevBytAmir/kolyre/compare/v1.0.0...HEAD
+[Unreleased]: https://github.com/DevBytAmir/kolyre/compare/v2.0.0...HEAD
+[2.0.0]: https://github.com/DevBytAmir/kolyre/compare/v1.0.0...v2.0.0
 [1.0.0]: https://github.com/DevBytAmir/kolyre/releases/tag/v1.0.0
