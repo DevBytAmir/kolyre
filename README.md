@@ -54,7 +54,7 @@ print(f"{Kolyre.foreground_rgb(rgb_color)}Hello RGB{Kolyre.Style.RESET}")
 print(f"{Kolyre.background_rgb(50, 200, 150)}Hello RGB{Kolyre.Style.RESET}")
 
 # Truecolor example using hex
-print(f"{Kolyre.foreground_rgb("#FF8800")}Hello Hex RGB{Kolyre.Style.RESET}")
+print(f"{Kolyre.foreground_rgb('#FF8800')}Hello Hex RGB{Kolyre.Style.RESET}")
 ```
 
 ## Demo

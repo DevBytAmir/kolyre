@@ -103,10 +103,10 @@ class Demo:
         """
         header_text = f" {section_title} "
         width = Demo._get_terminal_width()
-        print(
-            f"\n{Kolyre.colorize(header_text.center(width, '='),
-            Kolyre.Style.BOLD, Kolyre.Foreground.CYAN)}\n"
+        header = Kolyre.colorize(
+            header_text.center(width, "="), Kolyre.Style.BOLD, Kolyre.Foreground.CYAN
         )
+        print(f"\n{header}\n")
 
     @staticmethod
     def render_category_grid(

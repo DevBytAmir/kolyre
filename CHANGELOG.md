@@ -5,6 +5,16 @@ and follows the guidelines of [Keep a Changelog](https://keepachangelog.com/en/1
 
 ---
 
+## [Unreleased]
+### Added
+- Tests for the `kolyre` demo command.
+
+### Fixed
+- The `kolyre` command failed with a syntax error on Python 3.10 and 3.11.
+- The README example failed with a syntax error on Python 3.10 and 3.11.
+
+---
+
 ## [2.0.0] - 2025-10-26
 ### Added
 - Modular **package structure** replacing the previous single-file design.
