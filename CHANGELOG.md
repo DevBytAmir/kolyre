@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.0.1] - 2026-12-15
+
 ### Added
 
 - Tests for the `kolyre` demo command.
@@ -56,6 +58,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A demo of the styles, colors and gradients, run with `python kolyre.py`.
 - README with installation and usage.
 
-[Unreleased]: https://github.com/DevBytAmir/kolyre/compare/v2.0.0...HEAD
+[Unreleased]: https://github.com/DevBytAmir/kolyre/compare/v2.0.1...HEAD
+[2.0.1]: https://github.com/DevBytAmir/kolyre/compare/v2.0.0...v2.0.1
 [2.0.0]: https://github.com/DevBytAmir/kolyre/compare/v1.0.0...v2.0.0
 [1.0.0]: https://github.com/DevBytAmir/kolyre/releases/tag/v1.0.0
