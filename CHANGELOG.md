@@ -11,6 +11,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Tests for the `kolyre` demo command.
 
+### Changed
+
+- The repository now tracks its `.gitignore`.
+
 ### Fixed
 
 - The `kolyre` command failed with a syntax error on Python 3.10 and 3.11.
