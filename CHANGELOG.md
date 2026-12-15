@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Tests for the `kolyre` demo command.
+
+### Fixed
+
+- The `kolyre` command failed with a syntax error on Python 3.10 and 3.11.
+
 ## [2.0.0] - 2025-10-26
 
 ### Added
