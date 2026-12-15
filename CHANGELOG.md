@@ -12,6 +12,7 @@ and follows the guidelines of [Keep a Changelog](https://keepachangelog.com/en/1
 
 ### Changed
 - The repository now tracks its `.gitignore`.
+- Rewrote the README, with sections on using codes directly, forcing color and older Windows consoles.
 
 ### Fixed
 - The `kolyre` command failed with a syntax error on Python 3.10 and 3.11.

@@ -1,126 +1,126 @@
-# Kolyre
+<div align="center">
 
-![Version](https://img.shields.io/badge/version-2.0.0-FF8C00?style=for-the-badge)
-[![CI](https://img.shields.io/github/actions/workflow/status/DevBytAmir/kolyre/ci.yml?branch=main&style=for-the-badge&label=CI)](https://github.com/DevBytAmir/kolyre/actions/workflows/ci.yml)
-![Python](https://img.shields.io/badge/python-3.10%2B-27496D?style=for-the-badge&logo=python&logoColor=white)
-![Platform](https://img.shields.io/badge/platform-cross--platform-455A64?style=for-the-badge)
-![License](https://img.shields.io/badge/license-MIT-388E3C?style=for-the-badge)
+# kolyre
 
-**Kolyre** is a lightweight Python library for **styling and coloring terminal text using ANSI codes**, supporting standard and extended colors, text styles, and 24-bit RGB (truecolor) output.
+**Color and style terminal text in Python, with no dependencies.**
 
-## Features
+[![Release](https://img.shields.io/github/v/release/DevBytAmir/kolyre?style=flat-square)](https://github.com/DevBytAmir/kolyre/releases/latest)
+[![CI](https://img.shields.io/github/actions/workflow/status/DevBytAmir/kolyre/ci.yml?branch=main&style=flat-square&label=CI)](https://github.com/DevBytAmir/kolyre/actions/workflows/ci.yml)
+[![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue?style=flat-square)](pyproject.toml)
+[![License](https://img.shields.io/github/license/DevBytAmir/kolyre?style=flat-square)](LICENSE)
 
-- **Text Styles:** Bold, Dim, Italic, Underline, Reversed, Strikethrough, Overline
-- **Colors:** Standard 16 colors + bright variants for foreground and background
-- **256-Color Palette:** Extended ANSI palette (0–255)
-- **Truecolor (RGB) Support:** 24-bit RGB for precise coloring
-- **Cross-Platform:** Works on Linux, macOS, and Windows
-- **Package:** Installable via GitHub (no external dependencies)
+</div>
 
-## Installation
+`kolyre` is a small library for bold, italic, underlined and colored text in the
+terminal. You pass it some text and the styles you want, and print what it returns.
 
-Install Kolyre via **pip** (recommended):
+- **Text styles:** bold, dim, italic, underline, double underline, reversed, hidden,
+  strikethrough and overline.
+- **Colors:** the 16 standard and bright colors, the 256-color palette, and 24-bit RGB,
+  for both text and background.
+- **RGB input:** `"#FF8800"`, `"F80"`, `(255, 136, 0)` or three separate numbers.
+- **Clean output in files and pipes:** `colorize()` returns plain text when standard
+  output is not a terminal.
+- **Typed:** the code passes `mypy --strict`.
 
-```bash
+## Install
+
+Needs Python 3.10 or newer, on Linux, macOS or Windows.
+
+```sh
 pip install git+https://github.com/DevBytAmir/kolyre.git
 ```
 
-For manual installation, download the repository from [GitHub](https://github.com/DevBytAmir/kolyre) and place the `kolyre` folder (containing `__init__.py`, `core.py`, and `demo.py`) in your project directory.
-
-## Quick Start
+## Quick start
 
 ```python
 from kolyre import Kolyre
 
-# Store ANSI codes in variables
-red = Kolyre.Foreground.RED
-bold = Kolyre.Style.BOLD
+fg, style = Kolyre.Foreground, Kolyre.Style
+orange = Kolyre.foreground_rgb("#FF8800")
+red_background = Kolyre.background_256(160)
 
-# Use variables or codes directly
-print(f"{red}Hello World{Kolyre.Style.RESET}")
-print(f"{bold}{Kolyre.Foreground.CYAN}Bold and Cyan{Kolyre.Style.RESET}")
-print(f"{Kolyre.Background.WHITE}Text with white background{Kolyre.Style.RESET_BACKGROUND}")
+print(Kolyre.colorize("Build passed", style.BOLD, fg.GREEN))
+print(Kolyre.colorize("2 files skipped", style.ITALIC, orange))
+print(Kolyre.colorize(" 1 test failed ", style.BOLD, red_background))
 
-# Using the colorize method to combine multiple styles
-print(Kolyre.colorize("Bold, Yellow, and Underlined", Kolyre.Style.BOLD, Kolyre.Foreground.YELLOW, Kolyre.Style.UNDERLINE))
-
-# 256-color example
-print(f"{Kolyre.foreground_256(128)}Hello 256-color{Kolyre.Style.RESET}")
-
-# Truecolor example using a variable
-rgb_color = (255, 100, 50)
-print(f"{Kolyre.foreground_rgb(rgb_color)}Hello RGB{Kolyre.Style.RESET}")
-
-# Truecolor example parameter by parameter
-print(f"{Kolyre.background_rgb(50, 200, 150)}Hello RGB{Kolyre.Style.RESET}")
-
-# Truecolor example using hex
-print(f"{Kolyre.foreground_rgb('#FF8800')}Hello Hex RGB{Kolyre.Style.RESET}")
+for red in range(0, 256, 4):
+    print(Kolyre.colorize(" ", Kolyre.background_rgb(red, 90, 255 - red)), end="")
+print()
 ```
 
-## Demo
+## API
 
-Kolyre includes a built-in demo showcasing:
+Everything is on the `Kolyre` class. You never create an instance of it.
 
-- Text styles (bold, italic, underline, etc.)
-- Standard 16-color palette
-- 256-color palette
-- Truecolor (RGB) gradients
+| Name | What it does |
+|---|---|
+| `colorize(text, *codes, force=None)` | Applies one or more codes to `text` and resets the style at the end |
+| `foreground_256(n)`, `background_256(n)` | Code for a color from the 256-color palette, 0 to 255 |
+| `foreground_rgb(color)`, `background_rgb(color)` | Code for a 24-bit color |
+| `Style`, `Foreground`, `Background` | Constants such as `Style.BOLD` and `Foreground.BRIGHT_CYAN` |
+| `FORCE_COLOR` | Set to `True` to keep colors when output is not a terminal |
+| `enable_ansi_support()` | Turns on ANSI codes in older Windows consoles |
 
-### Demo Execution
+### Using the codes directly
 
-#### Installed via pip
+Codes are plain strings, so they also work in an f-string. `Style.RESET` clears
+everything, and codes such as `Style.RESET_BOLD_DIM` or `Style.RESET_FOREGROUND` turn off
+one thing and keep the rest:
 
-Run the demo from anywhere:
-
-```bash
-kolyre --all
+```python
+fg, style = Kolyre.Foreground, Kolyre.Style
+print(f"{style.BOLD}{fg.CYAN}bold cyan {style.RESET_BOLD_DIM}just cyan{style.RESET}")
 ```
 
-#### Local Clone Execution
+Codes used this way stay in the text when the output goes to a file or a pipe.
 
-If you cloned the repository and have not installed the package, run from the project root:
+### Forcing color
 
-```bash
-python -m kolyre.demo --all
+`colorize()` leaves the text plain when standard output is not a terminal. To keep the
+colors, for example in a CI log, force them for one call or for the whole program:
+
+```python
+Kolyre.colorize("done", Kolyre.Foreground.GREEN, force=True)
+Kolyre.FORCE_COLOR = True
 ```
 
-This launches the full demo and previews all available styling features.
+The `NO_COLOR` environment variable is not supported.
 
-### Command-Line Options
+### Older Windows consoles
 
-You can run individual demo parts or modify execution behavior:
+If you see codes such as `←[31m` instead of colors, call this once when your program starts.
+It returns `False` if the console cannot show them:
 
-```bash
-kolyre --styles       # Show all text styles
-kolyre --palette16    # Show 16-color ANSI palette
-kolyre --palette256   # Show extended 256-color palette
-kolyre --rgb          # Show truecolor RGB gradient
-kolyre --all          # Run all demos
-kolyre --force        # Force execution even if ANSI support is unavailable
+```python
+Kolyre.enable_ansi_support()
 ```
 
-#### Customizing the RGB Gradient
+## Demo command
 
-```bash
-kolyre --rgb --rgb-step 51 --rgb-block-fg ABC --rgb-block-bg XYZ
+Installing the package adds a `kolyre` command that shows what your terminal supports:
+
+```sh
+kolyre --all           # everything below
+kolyre --styles        # text styles
+kolyre --palette16     # 16 standard and bright colors
+kolyre --palette256    # 256-color palette
+kolyre --rgb           # 24-bit RGB colors
 ```
 
-- `--rgb-step N` sets the step size for RGB components (1–255, default 51).  
-- `--rgb-block-fg BLOCK` specifies the text for the foreground RGB gradient.  
-- `--rgb-block-bg BLOCK` specifies the text for the background RGB gradient.
+`kolyre --help` lists the remaining options. RGB colors need a terminal with truecolor support.
 
-## Notes
+## Development
 
-- Truecolor (RGB) support may vary depending on your terminal emulator.
-- On Windows, calling `Kolyre.enable_ansi_support()` may be necessary in older or non-VT enabled consoles.
-- You can set `Kolyre.FORCE_COLOR = True` to override automatic terminal capability detection and force ANSI output.
+```sh
+git clone https://github.com/DevBytAmir/kolyre.git
+cd kolyre
+pip install -e ".[dev]"
+pytest
+```
 
-## References
-
-- **ANSI Escape Codes:** Comprehensive overview of ANSI escape sequences for text styling and terminal colors. See the [Wikipedia page on ANSI escape codes](https://en.wikipedia.org/wiki/ANSI_escape_code).  
-- **Windows ANSI Support:** Official Microsoft documentation on enabling ANSI escape sequences in Windows consoles. See [Microsoft Console Modes](https://learn.microsoft.com/en-us/windows/console/setconsolemode).  
+Changes are listed in the [changelog](CHANGELOG.md).
 
 ## License
 
-This project is licensed under the **MIT License**. See the [LICENSE](LICENSE) file for details.
+MIT, see [LICENSE](LICENSE).
