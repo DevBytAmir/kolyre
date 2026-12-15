@@ -9,6 +9,8 @@
 [![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue?style=flat-square)](pyproject.toml)
 [![License](https://img.shields.io/github/license/DevBytAmir/kolyre?style=flat-square)](LICENSE)
 
+<img src="assets/demo.gif" alt="A short script prints bold, italic and background-colored text and a blue to orange gradient, then the kolyre command shows every text style and the 256-color palette" width="820">
+
 </div>
 
 `kolyre` is a small library for bold, italic, underlined and colored text in the
@@ -48,6 +50,8 @@ for red in range(0, 256, 4):
     print(Kolyre.colorize(" ", Kolyre.background_rgb(red, 90, 255 - red)), end="")
 print()
 ```
+
+<img src="assets/result.png" alt="Output of the script: green bold text, orange italic text, white text on red, and a blue to orange gradient" width="620">
 
 ## API
 
@@ -107,6 +111,8 @@ kolyre --palette16     # 16 standard and bright colors
 kolyre --palette256    # 256-color palette
 kolyre --rgb           # 24-bit RGB colors
 ```
+
+<img src="assets/palette.png" alt="Output of kolyre --palette256: all 256 colors as text and as background" width="820">
 
 `kolyre --help` lists the remaining options. RGB colors need a terminal with truecolor support.
 

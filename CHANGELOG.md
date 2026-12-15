@@ -9,6 +9,7 @@ and follows the guidelines of [Keep a Changelog](https://keepachangelog.com/en/1
 ### Added
 - Tests for the `kolyre` demo command.
 - GitHub Actions workflow that tests Python 3.10 to 3.14.
+- Demo recording and screenshots in the README.
 
 ### Changed
 - The repository now tracks its `.gitignore`.
