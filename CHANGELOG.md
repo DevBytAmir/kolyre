@@ -9,6 +9,9 @@ and follows the guidelines of [Keep a Changelog](https://keepachangelog.com/en/1
 ### Added
 - Tests for the `kolyre` demo command.
 
+### Changed
+- The repository now tracks its `.gitignore`.
+
 ### Fixed
 - The `kolyre` command failed with a syntax error on Python 3.10 and 3.11.
 - The README example failed with a syntax error on Python 3.10 and 3.11.
