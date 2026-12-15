@@ -5,7 +5,7 @@ and follows the guidelines of [Keep a Changelog](https://keepachangelog.com/en/1
 
 ---
 
-## [Unreleased]
+## [2.0.1] - 2026-12-15
 ### Added
 - Tests for the `kolyre` demo command.
 - GitHub Actions workflow that tests Python 3.10 to 3.14.

@@ -7,7 +7,7 @@ and 24-bit Truecolor (RGB) capabilities.
 
 from .core import Kolyre
 
-__version__ = "2.0.0"
+__version__ = "2.0.1"
 __author__ = "DevBytAmir"
 __license__ = "MIT"
 

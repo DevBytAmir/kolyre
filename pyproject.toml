@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "kolyre"
-version = "2.0.0"
+version = "2.0.1"
 description = "Lightweight Python library for styling and coloring terminal text using ANSI codes, supporting standard, 256-color, and 24-bit RGB (truecolor) output."
 readme = "README.md"
 license = "MIT"
