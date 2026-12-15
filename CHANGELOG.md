@@ -15,10 +15,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - The repository now tracks its `.gitignore`.
+- Rewrote the README, with sections on using codes directly, forcing color and older Windows consoles.
 
 ### Fixed
 
 - The `kolyre` command failed with a syntax error on Python 3.10 and 3.11.
+- The README example failed with a syntax error on Python 3.10 and 3.11.
 
 ## [2.0.0] - 2025-10-26
 
