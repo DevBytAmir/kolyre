@@ -1,6 +1,7 @@
 # Kolyre
 
 ![Version](https://img.shields.io/badge/version-2.0.0-FF8C00?style=for-the-badge)
+[![CI](https://img.shields.io/github/actions/workflow/status/DevBytAmir/kolyre/ci.yml?branch=main&style=for-the-badge&label=CI)](https://github.com/DevBytAmir/kolyre/actions/workflows/ci.yml)
 ![Python](https://img.shields.io/badge/python-3.10%2B-27496D?style=for-the-badge&logo=python&logoColor=white)
 ![Platform](https://img.shields.io/badge/platform-cross--platform-455A64?style=for-the-badge)
 ![License](https://img.shields.io/badge/license-MIT-388E3C?style=for-the-badge)
